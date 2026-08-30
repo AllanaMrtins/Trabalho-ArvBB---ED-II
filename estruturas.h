@@ -24,6 +24,14 @@ struct endereco{
   int numero;
 };
 
+struct cliente{
+  char CPF[12];
+  char Nome[100];
+  int AnoNascimento;
+  int Fone;
+  char Gereno[50];
+};
+
 struct ArvBBCli{
   struct cliente info;
   struct ArvBBCli *Esq, *Dir;
