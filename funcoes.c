@@ -239,17 +239,60 @@ void inserirCPFs(ArvBB **raiz, int cpfs[]){
 }
 
 
-void realizarBuscas(ArvBB *raiz, int cpfs[]){
+void realizarBuscas(ArvBB *raiz, int cpfsBusca[]){
     int i;
     int passos;
 
-    for (i = 0; i < 10; i++) {
-        buscarComPassos(raiz, cpfs[i], &passos);
 
-        printf("CPF %011d -> %d passos\n", cpfs[i], passos);
+    for (i = 0; i < 10; i++) {
+        buscarComPassos(raiz, cpfsBusca[i], &passos);
+
+        printf("CPF %011d -> %d passos\n", cpfsBusca[i], passos);
     }
 }
 
+void gerarOrdemMeioAleatoria(int origem[], int destino[]){
+    int usados[100], pos, aux;
+
+    for (int i = 0; i < 100; i++)
+        usados[i] = 0;
+    
+    destino[0] = origem[50];
+    usados[50] = 1;
+
+    for (int i = 1; i < 100; i++)
+    {
+        do
+        {
+            pos = rand() % 100;
+        } while (usados[pos] == 1);
+
+        destino[i] = origem[pos];
+        usados[pos] = 1;
+
+    for (int i = 99; i > 1; i--)
+    {
+        int j = 1 + rand() % i;
+        
+        aux = destino[i];
+        destino[i] = destino[j];
+        destino[j] = aux;
+    }
+     
+    }
+}
+
+void buscarCPFNaoCadastrado(ArvBB *raiz, int cpf){
+    int passos, encontrado;
+
+    encontrado = buscarComPassos(raiz, cpf, &passos);
+
+    if (encontrado == 0)
+        printf("CPF nao cadastrado: %011d -> %d passos\n", cpf, passos);
+    else
+        printf("CPF encontrado: %011d -> %d passos\n", cpf, passos);
+    
+}
 
 void inverterCPFs(int cpfs[]){
     int i;
@@ -280,32 +323,82 @@ void embaralharCPFs(int cpfs[]){
 void rodarexperimentoCPFs(){
 
     int  cpfs[100];
+    int cpfsCrescente[100];
+    int cpfsDecrescente[100];
+    int cpfsMeioaleatorio[100];
+    int cpfsAleatorio[100];
+    int cpfsBusca[10];
+
+    int i;
+    int cpfNaoCadastrado =  999999999;
     ArvBB *raiz = NULL;
 
     gerarCPFs(cpfs);
+    for ( i = 0; i < 10; i++)
+    {
+        cpfsBusca[i] = cpfs[i];
+    }
 
-    printf("\n    Experimento - Ordem crescente       \n");
+    for ( i = 0; i < 100; i++)
+    {
+        cpfsCrescente[i] = cpfs[i];
+    }
 
-    inserirCPFs(&raiz, cpfs);
-    realizarBuscas(raiz, cpfs);
+    printf("\n    Experimento 1 - Ordem crescente       \n");
+
+    inserirCPFs(&raiz, cpfsCrescente);
+    realizarBuscas(raiz, cpfsBusca);
+
+    printf("\nBusca por CPF nao cadastrado:\n");
+    buscarCPFNaoCadastrado(raiz, cpfNaoCadastrado);
+
+    liberarArvBB(&raiz);
+
+    
+
+    for ( i = 0; i < 100; i++)
+    {
+        cpfsDecrescente[i] = cpfs[i];
+    }
+    inverterCPFs(cpfsDecrescente);
+    
+    printf("\n   Experimento 2 - descreste             \n");
+
+    inserirCPFs(&raiz, cpfsDecrescente);
+    realizarBuscas(raiz, cpfsBusca);
+
+    printf("\nBusca por CPF nao cadastrada:\n");
+    buscarCPFNaoCadastrado(raiz, cpfNaoCadastrado);
 
     liberarArvBB(&raiz);
 
-    inverterCPFs(cpfs);
 
-    printf("\n   Experimento - descreste             \n");
+    gerarOrdemMeioAleatoria(cpfs, cpfsMeioaleatorio);
+    printf("\n   Experimento 3 - CPF do meio primeiro + aleatorio    \n");
 
-    inserirCPFs(&raiz, cpfs);
-    realizarBuscas(raiz, cpfs);
+    inserirCPFs(&raiz, cpfsMeioaleatorio);
+    realizarBuscas(raiz, cpfsBusca);
+    printf("\nBusca por CPF nao encontrado:\n");
 
+    buscarCPFNaoCadastrado(raiz, cpfNaoCadastrado);
     liberarArvBB(&raiz);
 
-    embaralharCPFs(cpfs);
 
-    printf("\n   Experimento - Ordem embaralhada     \n");
+    for ( i = 0; i < 100; i++)
+    {
+        cpfsAleatorio[i] = cpfs[i];
+    }
 
-    inserirCPFs(&raiz, cpfs);
-    realizarBuscas(raiz, cpfs);
+    embaralharCPFs(cpfsAleatorio);
+    printf("\n   Experimento 4 - CPFs em ordem totalmente aleatoria             \n");
 
+    inserirCPFs(&raiz, cpfsAleatorio);
+    realizarBuscas(raiz, cpfsBusca);
+    printf("\nBusca por CPF nao encontrado:\n");
+
+    buscarCPFNaoCadastrado(raiz, cpfNaoCadastrado);
     liberarArvBB(&raiz);
+
+    printf("\n--- FIM DO EXPERIMENTO ---\n");
+
 }

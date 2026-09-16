@@ -88,6 +88,10 @@ void inverterCPFs(int cpfs[]);
 
 void embaralharCPFs(int cpfs[]);
 
+void gerarOrdemMeioAleatoria(int origem[], int destino[]);
+
+void buscarCPFNaoCadastrado(ArvBB *raiz, int cpf);
+
 void rodarexperimentoCPFs();
 
 #endif
